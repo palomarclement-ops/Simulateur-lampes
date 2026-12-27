@@ -114,7 +114,7 @@ function draw(){
   const [D,Lg]=(k==='shp'?{35:[71,156],50:[71,156],70:[71,156],100:[76,186],150:[91,226],250:[91,226],400:[122,290],600:[122,290],1000:[166,380]}:k==='bf'?{50:[55,130],80:[70,156],125:[75,170],250:[90,227],400:[120,290],700:[140,330],1000:[165,390],2000:[185,445]}:{20:[64,138],35:[64,138],50:[64,138],70:[66,140],100:[75,186],150:[90,227],250:[90,227],400:[120,290],600:[120,290],1000:[165,380],2000:[180,430]})[w];
   const px=.8,H=Lg*px,e40=w>=100&&!(k==='bf'&&w===125),cw=(e40?40:27)*px,ch=(e40?48:32)*px;
   const b=425-ch,t=425-H,G=b-t,R=D*px/2,nk=cw*.56,p=(x,f)=>`${150+x} ${t+f*G}`;
-  const d=k==='bf'?`M${p(-nk,1)}V${t+.86*G}C${p(-nk,.72)} ${p(-R,.62)} ${p(-R,.36)}C${p(-R,.15)} ${p(-R*.6,0)} ${p(0,0)}C${p(R*.6,0)} ${p(R,.15)} ${p(R,.36)}C${p(R,.62)} ${p(nk,.72)} ${p(nk,.86)}V${b}Z`:`M${p(-nk,1)}V${t+.88*G}C${p(-nk,.76)} ${p(-R,.66)} ${p(-R,.38)}C${p(-R,.16)} ${p(-R*.6,0)} ${p(0,0)}C${p(R*.6,0)} ${p(R,.16)} ${p(R,.38)}C${p(R,.66)} ${p(nk,.76)} ${p(nk,.88)}V${b}Z`;
+  const d=k==='bf'?`M${p(-nk,1)}V${t+.86*G}C${p(-nk,.72)} ${p(-R,.62)} ${p(-R,.36)}C${p(-R,.165)} ${p(-R*.49,0)} ${p(0,0)}C${p(R*.49,0)} ${p(R,.165)} ${p(R,.36)}C${p(R,.62)} ${p(nk,.72)} ${p(nk,.86)}V${b}Z`:`M${p(-nk,1)}V${t+.88*G}C${p(-nk,.76)} ${p(-R,.66)} ${p(-R,.38)}C${p(-R,.16)} ${p(-R*.6,0)} ${p(0,0)}C${p(R*.6,0)} ${p(R,.16)} ${p(R,.38)}C${p(R,.66)} ${p(nk,.76)} ${p(nk,.88)}V${b}Z`;
   const len=G*(k==='cer'?.14:k==='shp'?.42:.3),y=t+.4*G-len/2,z=y+len,q=R*(k==='cer'?.2:.24),W2='stroke="#9aa3ad" stroke-width="1.8" fill="none"';
   const inside=k==='bf'&&!clear?`<rect class="arc" x="${150-R*.16}" y="${t+.2*G}" width="${R*.32}" height="${G*.42}" rx="${R*.16}" stroke-width="2"/>`
    :`<path d="M144 ${b}V${z+16}L150 ${z+10}V${z}" ${W2}/><path d="M154 ${b}V${t+.84*G}C154 ${t+.72*G} ${150+q+10} ${t+.74*G} ${150+q+10} ${t+.6*G}V${t+.2*G}Q${150+q+10} ${t+.07*G} 150 ${t+.07*G}V${y}M150 ${t+.07*G}V${t+.012*G}M142 ${t+.03*G}L150 ${t+.012*G}L158 ${t+.03*G}" ${W2}/>`+(k==='shp'?`<rect x="${150-q*.3}" y="${t+.19*G}" width="${q*.6}" height="${G*.42}" rx="2" class="tube" fill="#e9e2d2" fill-opacity=".3" stroke="#e9e2d2"/>`:k==='bf'?`<g transform="translate(150 0) scale(${Math.min(1.3,R/48)} 1) translate(-150 0)">${qz(9,y,z,10*Math.min(1,R/48))}</g>`:k==='qtz'?qz(Math.max(9,q*.8),y,z,10):`<ellipse cx="150" cy="${t+.4*G}" rx="${q}" ry="${len/2}" class="tube" fill="#e9e2d2" fill-opacity=".3" stroke="#e9e2d2"/>`)+`<path class="arc" d="M150 ${y+len*.22}V${z-len*.22}" stroke-width="${q*(k==='shp'?.3:.6)}" stroke-linecap="${k==='shp'?'butt':'round'}"/>`+(k==='shp'?`<path d="M${150-q*.45} ${t+.19*G}h${q*.9}M${150-q*.45} ${t+.61*G}h${q*.9}" stroke="#aeb4bc" stroke-width="5"/>`:'');
@@ -146,11 +146,11 @@ function frame(now){
  const a=S[j],b=S[j+1],f=(x-a[0])/(b[0]-a[0]);let col=mix(a[1],L.k&&j===L.s.length-2?kelvin(+$('kel').value):b[1],Math.min(f,1));
  let lum=on&&cool<=0?a[2]+(b[2]-a[2])*f:0;
  // flashs d'amorçage : aucun en SOX, un seul en SHP, plusieurs couleurs en iodures et BF
- const starting=on&&cool<=0&&k!=='sox'&&fl<(k==='shp'||one?.22:k==='bf'?.36:.8);
+ const starting=on&&cool<=0&&k!=='sox'&&fl<(k==='shp'||one?.22:.36);
  if(starting){
   if(k==='bf'){const p=(fl/.12)%1<.4?1:0;lum=.65*p;col=clear?mix('#45d9d0','#d0fffb',p):mix('#ff7fbe','#ffd6ee',p)}
   else if(k==='shp'||one){const p=Math.sin(Math.PI*Math.min(1,fl/.22));lum=Math.max(lum,p);col=mix(col,'#ffffff',p*.85)}
-  else{const c=['#b27bff','#5fd0ff','#ffffff','#7dffb0','#ff9ad5'],m=Math.floor(fl*12),f2=fl*12%1;lum=Math.max(lum,.26+.08*Math.sin(Math.PI*f2));col=mix(c[m%5],c[(m+1)%5],f2)}
+  else{const c=['#b27bff','#5fd0ff','#ffffff','#7dffb0','#ff9ad5'],m=Math.floor(fl/.12),p=(fl/.12)%1<.4?1:0;lum=.45*p;col=m%2?'#8fd8ff':'#a6ffb8'}
  }
  if(sx&&on&&fl<.8)lum*=1-.45*Math.abs(Math.sin(Math.PI*fl*3.75));
  if(k==='cer'&&on&&cool<=0&&pf<6&&pf%2.5<.25){const p=Math.sin(Math.PI*(pf%2.5)/.25);col=mix(col,'#ff5fb0',p*.9);lum=Math.min(1,lum+.12*p)}
