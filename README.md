@@ -89,7 +89,7 @@ function draw(){
   const h=180+170*n,top=368-h;
   const d=`M124 368V${top+30}C124 ${top+8} 138 ${top} 146 ${top}L148 ${top-7}H152L154 ${top}C162 ${top} 176 ${top+8} 176 ${top+30}V368Z`;
   const u=`M139 345V${top+40}a11 11 0 0 1 22 0V345`;
-  body=shell(d)+`<path d="${u}" stroke="#b7c6d6" stroke-opacity=".35" stroke-width="15" fill="none" stroke-linecap="round"/><path class="arc" d="${u}" stroke-width="11" fill="none" stroke-linecap="round"/>`;
+  body=shell(d)+`<path d="${u}" stroke="#b7c6d6" stroke-opacity=".35" stroke-width="15" fill="none" stroke-linecap="round"/><path class="arc" d="${u}" stroke-width="11" fill="none" stroke-linecap="round"/><linearGradient id="sg" gradientUnits="userSpaceOnUse" x1="0" y1="348" x2="0" y2="${top+29}">${[1,.95,.75,.45,.18,0].map(o=>`<stop class="so" offset="0" stop-opacity="${o}"/>`).join('')}</linearGradient><path class="na" d="${u}" stroke="url(#sg)" stroke-width="11" fill="none" opacity="0"/><radialGradient id="eg"><stop offset="0" stop-color="#ffc040"/><stop offset="1" stop-color="#ff9000" stop-opacity="0"/></radialGradient><ellipse class="el" cx="139" cy="335" rx="10" ry="22" fill="url(#eg)" opacity="0"/><ellipse class="el" cx="161" cy="335" rx="10" ry="22" fill="url(#eg)" opacity="0"/>${[139,161].map(cx=>`<ellipse class="vf" cx="${cx}" cy="337" rx="3.5" ry="6" fill="#b45cff" opacity="0" style="filter:drop-shadow(0 0 3px #b45cff)"/>`).join('')}`;
   body+=`<path d="M139 345V368M161 345V368" ${W}/><path d="M132 368L138 350H162L168 368" ${W}/><path d="M133 ${top+12}V${h+top-20}" stroke="#fff" stroke-opacity=".18" stroke-width="4"/>`+mark('SOX',362);
   cap='<path d="M121 368H179V400L170 408H130L121 400Z" fill="url(#metal)"/><path d="M121 374H179" stroke="#555b63"/><rect x="113" y="385" width="8" height="7" rx="2" fill="#aeb4bc"/><rect x="179" y="385" width="8" height="7" rx="2" fill="#aeb4bc"/><rect x="134" y="408" width="32" height="6" fill="#222"/><circle cx="142" cy="416" r="4" fill="#c9ced5"/><circle cx="158" cy="416" r="4" fill="#c9ced5"/>';
  }else{
@@ -155,8 +155,13 @@ function frame(now){
  if(sx&&on&&fl<.8)lum*=1-.45*Math.abs(Math.sin(Math.PI*fl*3.75));
  if(k==='cer'&&on&&cool<=0&&pf<6&&pf%2.5<.25){const p=Math.sin(Math.PI*(pf%2.5)/.25);col=mix(col,'#ff5fb0',p*.9);lum=Math.min(1,lum+.12*p)}
  const q=s=>$('svg').querySelectorAll(s);
- q('.tube').forEach(e=>{e.style.fill=lum?'#e9e2d2':'#f7f4ec';e.style.fillOpacity=lum?.3:1});
- q('.c').forEach(e=>e.style.stopColor=col);
+ // orange aux électrodes, montée lente jusqu'au tiers, puis tout le tube s'uniformise
+ const ease=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)},o=x,vio=!sx&&fl<.1,na=.08+.25*ease(o/.5),uni=ease((o-.45)/.55),nc=mix('#ff9000',col,uni);
+ q('.so').forEach((e,i)=>{e.setAttribute('offset',[0,.4,.75,1.1,1.5,1.95][i]*na);e.style.stopColor=nc});
+ q('.na').forEach(e=>e.style.opacity=lum?Math.min(1,.65+lum):0);
+ q('.el').forEach(e=>e.style.opacity=lum?1-uni:0);
+ q('.vf').forEach(e=>e.style.opacity=lum&&vio?1:0);
+ q('.c').forEach(e=>e.style.stopColor=k==='sox'?mix(col,'#ff9000',(1-uni)*Math.min(.3,o*3)):col);
  $('halo').style.opacity=Math.min(1,lum*1.1)*$('halo').dataset.k;
  q('.core').forEach(e=>e.style.opacity=lum*.95);
  q('.arc').forEach(e=>{e.style.stroke=lum?col:(k==='shp'||k==='cer')?'#f7f4ec':'#39424f';e.style.opacity=lum?.45+.55*lum:1;e.style.filter=lum?`drop-shadow(0 0 ${4+22*lum}px ${col})`:'none'});
