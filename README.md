@@ -56,7 +56,7 @@ qtz:{f:[5800,8500,13000,20000,33000,55000,90000,200000],n:'Iodure quartz',p:[70,
 sox:{f:[1800,4600,8100,13500,22500,32000],n:'SOX',p:[18,35,55,90,135,180],lm:160,warm:600,re:0,info:'Sodium basse pression : tube en U, lumière presque monochromatique à 589 nm.',s:[[0,'#ff2f4f',.1,'Décharge dans le néon : rouge'],[.25,'#ff3b2a',.25,'Le tube en U rougit entièrement'],[.55,'#ff6a10',.5,'Le sodium commence à se vaporiser'],[.8,'#ff9200',.8,'Le jaune gagne le tube'],[1,'#ffae00',1,'Régime établi : jaune-orangé monochrome']]},
 bf:{f:[1800,3800,6300,13000,22000,40000,58000,125000],n:'BF',p:[50,80,125,250,400,700,1000,2000],lm:52,warm:180,re:150,info:'Ballon fluorescent : vapeur de mercure haute pression avec poudre fluorescente.',s:[[0,'#ff7fbe',.16,'Amorçage : lueur rose'],[.14,'#f28ad0',.22,'Lueur rose'],[.3,'#5f8cff',.3,'Le mercure s’évapore : bleu'],[.65,'#a8e4ff',.7,'La poudre fluorescente renforce le flux'],[1,'#e4fff2',1,'Régime établi : blanc bleu-vert']]}};
 const $=id=>document.getElementById(id);
-let k='shp',w=150,shape='Ovoïde',clear=false,speed=10,on=false,x=0,cool=0,time=0,strike=0,last=performance.now(),paused=false,fl=9,hot=false,one=false,sx=false,pf=9,prev=0;
+let k='shp',w=150,shape='Ovoïde',clear=false,speed=10,on=false,x=0,cool=0,time=0,strike=0,last=performance.now(),paused=false,fl=9,hot=false,one=false,sx=false,wm=false,pf=9,prev=0;
 function choices(id,list,cur,set){$(id).innerHTML='';list.forEach(([v,l])=>{const b=document.createElement('button');b.textContent=l;b.setAttribute('aria-pressed',v===cur);b.onclick=()=>set(v);$(id).append(b)})}
 function reset(){paused=false;fl=9;hot=false;on=false;x=cool=time=0}
 function ui(){
@@ -137,9 +137,12 @@ function draw(){
 function mix(a,b,f){return'#'+[1,3,5].map(i=>{const u=parseInt(a.substr(i,2),16),v=parseInt(b.substr(i,2),16);return Math.round(u+(v-u)*f).toString(16).padStart(2,'0')}).join('')}
 function kelvin(t){const P=[[2700,'#ffb46b'],[3000,'#ffc78a'],[4200,'#fff0dc'],[5000,'#fffaf4'],[6500,'#cfe0ff']];let i=0;while(i<3&&t>P[i+1][0])i++;return mix(P[i][1],P[i+1][1],(t-P[i][0])/(P[i+1][0]-P[i][0]))}
 $('kel').oninput=e=>$('kv').textContent=e.target.value+' K';
+let fz=[];
+// éclats tirés au hasard : groupes, rythme, durée et force irréguliers (jamais plus de 3 par seconde)
+function eclats(){const r=(a,b)=>a+Math.random()*(b-a),L=[];let t=r(.05,.3);while(t<9.8){for(let n=Math.ceil(r(0,3));n>0;n--){if(L.length>2)t=Math.max(t,L[L.length-3][0]+1.05);const d=r(.03,.09);L.push([t,d,r(.25,.6),['#8dffc4','#7fe4ff','#b4fff0','#66d9ff','#a6ff9e'][Math.floor(r(0,5))]]);t+=d+r(.04,.2)}t+=r(.15,1.5)}return L}
 function frame(now){
  const dt=Math.min((now-last)/1000,.1)*(paused?0:speed),L=T[k],rd=paused?0:Math.min((now-last)/1000,.1);last=now;
- if(on&&cool<=0){if(hot){x*=k==='shp'?.7:.5;hot=false;one=k==='cer'||k==='qtz'}fl+=rd;x=Math.min(1,x+dt/dur(L.warm));time+=dt}
+ if(on&&cool<=0){if(hot){x*=k==='shp'?.7:.5;hot=false;one=k==='cer'||k==='qtz'}fl+=rd;x=Math.min(1,x+(one&&fl<10?0:dt/dur(L.warm)));time+=dt}
  else{cool=Math.max(0,cool-dt);x=Math.max(0,x-dt/300)}
  if(k==='cer'&&on&&cool<=0){if(prev<.5&&x>=.5&&x-prev<.1)pf=0;if(pf<6){x=Math.min(x,.5);pf+=rd}}
  prev=x;
@@ -148,10 +151,12 @@ function frame(now){
  const a=S[j],b=S[j+1],f=(x-a[0])/(b[0]-a[0]);let col=mix(a[1],L.k&&j===L.s.length-2?kelvin(+$('kel').value):b[1],Math.min(f,1));
  let lum=on&&cool<=0?a[2]+(b[2]-a[2])*f:0;
  // flashs d'amorçage : aucun en SOX, un seul en SHP, plusieurs couleurs en iodures et BF
- const starting=on&&cool<=0&&k!=='sox'&&fl<(k==='shp'||one?.22:.36);
+ const starting=on&&cool<=0&&k!=='sox'&&fl<(one?10:k==='shp'?.22:k==='bf'&&!clear&&!wm?.9:.36);
  if(starting){
-  if(k==='bf'){const p=(fl/.12)%1<.4?1:0;lum=.65*p;col=clear?mix('#45d9d0','#d0fffb',p):mix('#ff7fbe','#ffd6ee',p)}
-  else if(k==='shp'||one){const p=Math.sin(Math.PI*Math.min(1,fl/.22));lum=Math.max(lum,p);col=mix(col,'#ffffff',p*.85)}
+  if(k==='bf'&&!clear&&!wm){const t=Math.max(0,(fl-.55)/.35),alt=Math.floor(fl/.06)%2?'#a95cff':'#ff6fbb';col=mix(alt,col,t);lum=.45*(1-t)+lum*t}
+  else if(one){const e=fz.find(([t,d])=>fl>=t&&fl<t+d);lum=e?e[2]:.07;col=e?e[3]:col}
+  else if(k==='bf'){const p=(fl/.12)%1<.4?1:0;lum=.65*p;col=clear?mix('#45d9d0','#d0fffb',p):mix('#ff7fbe','#ffd6ee',p)}
+  else if(k==='shp'){const p=Math.sin(Math.PI*Math.min(1,fl/.22));lum=Math.max(lum,p);col=mix(col,'#ffffff',p*.85)}
   else{const c=['#b27bff','#5fd0ff','#ffffff','#7dffb0','#ff9ad5'],m=Math.floor(fl/.12),p=(fl/.12)%1<.4?1:0;lum=.45*p;col=m%2?'#8fd8ff':'#a6ffb8'}
  }
  if(sx&&on&&fl<.8)lum*=1-.45*Math.abs(Math.sin(Math.PI*fl*3.75));
@@ -180,8 +185,8 @@ function frame(now){
  requestAnimationFrame(frame);
 }
 $('pause').onclick=()=>paused=!paused;
-$('bar').oninput=e=>{pf=9;on=true;fl=9;hot=false;cool=0;x=+e.target.value;time=Math.max(3,x*dur(T[k].warm))};
-$('go').onclick=()=>{paused=false;if(on){if(x>.2&&cool<=0)cool=dur(T[k].re)*x;on=false}else{on=true;time=0;fl=0;one=false;hot=x>0&&k!=='sox';sx=k==='sox'&&x>0;pf=9}};
+$('bar').oninput=e=>{pf=9;one=false;on=true;fl=9;hot=false;cool=0;x=+e.target.value;time=Math.max(3,x*dur(T[k].warm))};
+$('go').onclick=()=>{paused=false;if(on){if(x>.2&&cool<=0)cool=dur(T[k].re)*x;on=false}else{on=true;time=0;fl=0;one=false;hot=x>0&&k!=='sox';sx=k==='sox'&&x>0;wm=x>0;fz=eclats();pf=9}};
 ui();requestAnimationFrame(frame);
 </script>
 </body>
