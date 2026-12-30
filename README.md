@@ -150,9 +150,9 @@ function amorce(mode,lum){const svg=$('svg'),a=svg.querySelector('.arc');let m=s
  const b=a.getBBox(),ext=b.height*(a.tagName==='rect'?0:shp?.08:tub?(k==='cer'?.25:.08):.32),y=b.y-ext,h=b.height+2*ext,cx=b.x+b.width/2;
  const droit=`M${cx} ${y}V${y+h}`;let z=`M${cx} ${y}`;for(let i=1;i<8;i++)z+=`L${cx+(Math.random()-.5)*5} ${y+h*i/8}`;
  m.firstChild.setAttribute('d',droit);m.lastChild.setAttribute('d',shp?droit:z+`L${cx} ${y+h}`);
- m.style.opacity=k==='bf'&&poudre?0:(poudre?(shp?.85:.3+.5*lum):1)*(shp?.15+.85*Math.random():lum?1:.7+.15*Math.random());
- if(!shp){m.firstChild.style.strokeWidth=gw*(1.4+lum);m.firstChild.style.strokeOpacity=Math.min(.85,.55+.5*lum);
-  m.lastChild.style.stroke=k==='bf'&&!clear?'#ffc0e0':lum?'#e4fffd':'#6ffaf2';m.lastChild.style.strokeWidth=1.8+1.8*lum;
+ m.style.opacity=k==='bf'&&poudre?0:(poudre?(shp?.85:.3+.7*lum):1)*(shp?.15+.85*Math.random():lum?1:.7+.15*Math.random());
+ if(!shp){m.firstChild.style.strokeWidth=gw*(1.4+2.2*lum);m.firstChild.style.strokeOpacity=lum?1:.45;
+  m.lastChild.style.stroke=k==='bf'&&!clear?'#ffc0e0':lum?'#ffffff':'#4fd8d2';m.lastChild.style.strokeWidth=1.8+3.5*lum;
   a.style.opacity=lum*.6;a.style.filter=lum?`drop-shadow(0 0 ${14*lum}px #3ff2ea)`:'none';if(!lum)a.style.opacity=.6}
  // lueur SHP : exactement à l'intérieur du brûleur
  if(shp){const t=svg.querySelector('.tube'),r=t.getBBox(),w_px=t.getBoundingClientRect().width;
@@ -176,7 +176,7 @@ function decoupe(m,a){const svg=$('svg'),t=svg.querySelector(k==='cer'?'ellipse.
  if(k!=='cer')svg.querySelectorAll('.arc,.core').forEach(e=>e.setAttribute('clip-path','url(#tc)'))}
 function frame(now){
  const dt=Math.min((now-last)/1000,.1)*(paused?0:speed),L=T[k],rd=paused?0:Math.min((now-last)/1000,.1);last=now;
- if(on&&cool<=0){if(hot){x*=k==='shp'?.7:.5;hot=false;one=k!=='shp'}fl+=rd;x=Math.min(1,x+((one&&fl<10)||(k==='shp'&&wm&&fl<7.22)?0:dt/dur(L.warm)));time+=dt}
+ if(on&&cool<=0){if(hot){hot=false;if(x<.3){x=0;wm=false}else{x=k==='bf'?Math.max(.3,x*.5):x*(k==='shp'?.7:.5);one=k!=='shp'}}fl+=rd;x=Math.min(1,x+((one&&fl<10)||(k==='shp'&&wm&&fl<7.22)?0:dt/dur(L.warm)));time+=dt}
  else{cool=Math.max(0,cool-dt);x=Math.max(0,x-dt/300)}
  if(k==='cer'&&on&&cool<=0){if(prev<.5&&x>=.5&&x-prev<.1)pf=0;if(pf<6){x=Math.min(x,.5);pf+=rd}}
  prev=x;
@@ -189,7 +189,7 @@ function frame(now){
  const starting=on&&cool<=0&&k!=='sox'&&f0>=0&&f0<(one?10:k==='shp'?.22:k==='bf'&&!clear&&!wm?.9:.36);
  if(starting){
   if(k==='bf'&&!clear&&!wm){const t=Math.max(0,(fl-.55)/.35),alt=Math.floor(fl/.06)%2?'#a95cff':'#ff6fbb';col=mix(alt,col,t);lum=.45*(1-t)+lum*t}
-  else if(one){const e=fz.find(([t,d])=>fl>=t&&fl<t+d);lum=e?e[2]*(1-.75*(fl-e[0])/e[1])*(.8+.4*Math.random()):0;col=e?(k==='bf'&&!clear?'#ff6fbb':e[3]):col}
+  else if(one){const e=fz.find(([t,d])=>fl>=t&&fl<t+d);lum=!e?0:k==='bf'?e[2]*(1-.75*(fl-e[0])/e[1]):Math.min(1,(.55+e[2])*(1-.35*(fl-e[0])/e[1]));col=e?(k==='bf'&&!clear?'#5f8cff':e[3]):col}
   else if(k==='bf'){const p=(fl/.12)%1<.4?1:0;lum=.65*p;col=clear?mix('#45d9d0','#d0fffb',p):mix('#ff7fbe','#ffd6ee',p)}
   else if(k==='shp'){const p=Math.sin(Math.PI*Math.min(1,f0/.22));lum=Math.max(lum,p);col=mix(col,'#ffffff',p*.85)}
   else{const c=['#b27bff','#5fd0ff','#ffffff','#7dffb0','#ff9ad5'],m=Math.floor(fl/.12),p=(fl/.12)%1<.4?1:0;lum=.45*p;col=m%2?'#8fd8ff':'#a6ffb8'}
